@@ -105,7 +105,7 @@ export const content = {
   advisor: { name: 'Prof. Rui Zhang', href: 'https://ryanzhumich.github.io/' },
   hero: {
     eyebrow: 'MS CSE · Penn State NLP Group · graduating May 2027',
-    sub: "Advised by Prof. Rui Zhang, I fine-tune and steer language models, from simulating how people behave to making reasoning models hallucinate less. Before grad school I shipped ML and full-stack work across four industry internships. I'm applying for PhD positions and for software and ML engineering roles.",
+    sub: "I'm a master's student in Prof. Rui Zhang's NLP group at Penn State. My research trains LLM agents to act the way real people do in a disaster, and steers reasoning models so they hallucinate less. Before grad school I shipped ML and full-stack products across four internships. I'm looking for software and ML engineering roles.",
   },
   socials: [
     { label: 'GitHub', href: 'https://github.com/Achintya-Lakshmanan' },
@@ -456,5 +456,5 @@ export const content = {
     { category: 'Databases', skills: ['PostgreSQL / TimescaleDB', 'MongoDB'] },
   ],
   contactCopy:
-    "I finish my MS in May 2027. I'm applying for PhD positions in NLP and for software and ML engineering roles. Email is the fastest way to reach me.",
+    "I finish my MS in May 2027 and I'm looking for software and ML engineering roles. Email is the fastest way to reach me.",
 }
