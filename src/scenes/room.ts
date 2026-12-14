@@ -422,7 +422,9 @@ interface Board { id: string; title: string; lines: string; foot: string }
 /** What the whiteboard says while each research card is being read. */
 const BOARDS: Record<string, Board> = {
   ...Object.fromEntries(content.research.current.map((project) => [project.id, { id: project.id, title: project.name, lines: project.board, foot: project.status }])),
-  publication: { id: 'publication', title: 'Secure code, repaired', lines: 'A model fixes its own C and C++ with compiler errors, CodeQL and KLEE in the loop.', foot: content.research.publication.venue + ' · ' + content.research.publication.year },
+  ...Object.fromEntries(content.research.preprints.map((paper) => [paper.id, {
+    id: paper.id, title: paper.name, lines: paper.board, foot: paper.venue + ' · ' + paper.year,
+  }])),
   haze: { id: 'haze', title: 'Haze removal', lines: 'Restoring photos taken through thick, uneven haze.', foot: content.research.earlier.kicker },
 }
 
@@ -677,6 +679,15 @@ function doodle(context: CanvasRenderingContext2D, id: string, x: number, y: num
     }
     ring(violet, 9, 0, 0, 160)
     line(violet, 9, [[-113, -113], [113, 113]])
+  } else if (id === 'rootsink') {
+    // A magnifying glass over a listing.
+    for (let row = 0; row < 8; row++) {
+      const left = row % 3 === 0 ? -148 : -120
+      const top = -130 + row * 32
+      line(row === 3 ? violet : ink, 7, [[left, top], [row % 2 ? 32 : 88, top]])
+    }
+    line(mint, 24, [[70, 31], [148, 122]])
+    ring(mint, 13, 12, -34, 86)
   } else if (id === 'haze') {
     // Hills under a sun that the haze has nearly hidden.
     ring(violet, 7, 30, -40, 56)
@@ -1990,7 +2001,8 @@ export async function createRoom(canvas: HTMLCanvasElement, options: RoomOptions
     const beat = tour.dataset.beat ?? 'top'
     if (beat !== shownBeat) {
       shownBeat = beat
-      boardMaterial.map = boardFor(chapter === 0 ? (beat === 'research' ? 'publication' : beat) : '')
+      const board = beat === 'research' ? content.research.current[0]?.id : beat
+      boardMaterial.map = boardFor(chapter === 0 ? board ?? '' : '')
       if (chapter === 4) flight = 0
     }
     laptopMaterial.map = selected('notchnest') ?? notchnest

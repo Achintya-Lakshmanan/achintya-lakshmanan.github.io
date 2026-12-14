@@ -69,8 +69,7 @@ export function Engineering() {
           </div>)}
         </dl>}
         <ProjectScreens project={project} />
-        <h4 className="kicker">What I built</h4>
-        <ul className="points">{project.built.map((line) => <li key={line}><RichText text={line} /></li>)}</ul>
+        {project.contribution.map((paragraph) => <p key={paragraph}><RichText text={paragraph} /></p>)}
         {project.team && <p className="muted">{project.team}</p>}
         <p className="meta">{project.tags.join(' · ')}</p>
         {project.links && <div className="card-links">

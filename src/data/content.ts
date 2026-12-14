@@ -7,15 +7,19 @@ export interface Link {
 }
 
 export interface Publication {
-  title: string
+  id: string
+  name: string
+  board: string
+  question: string
+  title?: string
   venue: string
   year: string
   authors: string[]
   summary: string
   /** What I did on it. */
-  contribution: string
+  contribution?: string
   link: string
-  results: {
+  results?: {
     model: string
     headline: string
     label: string
@@ -41,8 +45,7 @@ export interface SoftwareProject {
   badge?: string
   tagline: string
   stats?: { value: string; label: string }[]
-  /** What I personally built, one item per line. */
-  built: string[]
+  contribution: string[]
   team?: string
   tags: string[]
   images?: { label: string; src: string; alt: string; width: number; height: number }[]
@@ -60,8 +63,8 @@ export interface Experience {
   category: ExperienceCategory
   /** Path under /public. Falls back to a monogram if missing or broken. */
   logo?: string
-  /** What I did there, one item per line. Wrap figures in **double asterisks**. */
-  points: string[]
+  /** Short paragraphs. Wrap figures in **double asterisks**. */
+  description: string[]
   /** Short name for the chart. */
   short: string
   /** First and last month as YYYY-MM. Leave `end` out for a current role. */
@@ -95,9 +98,9 @@ export const content = {
   photo: '/me.webp',
   advisor: { name: 'Prof. Rui Zhang', href: 'https://ryanzhumich.github.io/' },
   hero: {
-    availability: 'Available after May 2027',
-    role: 'Software engineer & ML researcher',
-    sub: "I’m a master’s student at Penn State working on **reinforcement learning for large language models**. I study how feedback on one task shapes the way an LLM approaches a new one.",
+    availability: 'MS at Penn State · May 2027',
+    role: 'ML researcher & software engineer',
+    sub: "I study **reinforcement learning for large language models**, especially how agents learn when to stick to a plan and when to change it.",
   },
   socials: [
     { label: 'GitHub', href: 'https://github.com/Achintya-Lakshmanan' },
@@ -114,66 +117,84 @@ export const content = {
   timeline: { from: '2022-08', to: '2026-12' },
   research: {
     interests:
-      "I work with Prof. Rui Zhang in the Penn State NLP Group. I use reinforcement learning to train language models to simulate human behavior. I also study how to make their answers more factual and their code more reliable.",
-    publication: {
-      title: 'Improving LLM-Assisted Secure Code Generation through Retrieval-Augmented-Generation and Multi-Tool Feedback',
-      venue: 'arXiv',
-      year: '2026',
-      authors: ['Vidyut Sriram', 'Sawan Pandita', 'Achintya Lakshmanan', 'Aneesh Shamraj', 'Suman Saha'],
-      summary:
-        'We tested whether language models could repair their own C and C++ code across 3,242 programs using feedback from three analysis tools.',
-      contribution: 'I built the retrieval pipeline that finds similar bugs and shows the model which fixes worked.',
-      link: 'https://arxiv.org/abs/2601.00509',
-      results: [
-        {
-          model: 'DeepSeek-Coder-1.3B',
-          headline: '−96%',
-          label: 'security vulnerabilities',
-        },
-        {
-          model: 'CodeLlama-7B',
-          headline: '58.55% → 22.19%',
-          label: 'critical security defect rate',
-        },
-      ],
-    } satisfies Publication,
+      "I work with Prof. Rui Zhang in the Penn State NLP Group. My research explores how language models learn from feedback and whether we can reduce hallucinations without retraining them.",
+    preprints: [
+      {
+        id: 'publication',
+        name: 'Code repair',
+        board: 'Can a past fix help a model correct a new mistake?',
+        question: 'Can a model fix its own security bugs?',
+        title: 'Improving LLM-Assisted Secure Code Generation through Retrieval-Augmented-Generation and Multi-Tool Feedback',
+        venue: 'arXiv',
+        year: '2026',
+        authors: ['Vidyut Sriram', 'Sawan Pandita', 'Achintya Lakshmanan', 'Aneesh Shamraj', 'Suman Saha'],
+        summary:
+          'We tested two language models on 3,242 C and C++ programs they generated. Each model revised its code using feedback from a compiler, CodeQL and KLEE.',
+        contribution: 'I built the retrieval system that finds similar bugs in earlier programs and shows the model which fixes worked.',
+        link: 'https://arxiv.org/abs/2601.00509',
+        results: [
+          {
+            model: 'DeepSeek-Coder-1.3B',
+            headline: '−96%',
+            label: 'security vulnerabilities',
+          },
+          {
+            model: 'CodeLlama-7B',
+            headline: '58.55% → 22.19%',
+            label: 'critical security defect rate',
+          },
+        ],
+      },
+      {
+        id: 'rootsink',
+        name: 'RootSink',
+        board: 'The crash points to one line. The fix might be somewhere else.',
+        question: 'Is the bug where the program crashes?',
+        venue: 'arXiv',
+        year: '2026',
+        authors: ['Suryansh Singh Sijwali', 'Achintya Lakshmanan', 'Abhiram Dodda', 'Shaiful Chowdhury', 'Suman Saha'],
+        summary:
+          'We built RootSink to help researchers test whether debugging tools can trace a crash back to its cause. The dataset covers 3,341 crash reports from 354 open-source C and C++ projects. We reproduced 1,954 crashes and verified that the developers’ fixes stopped them.',
+        link: 'https://arxiv.org/abs/2611.23336',
+      },
+    ] satisfies Publication[],
     // Unpublished work: say what each project asks, not what it found.
     current: [
       {
         id: 'aura',
         name: 'AURA',
-        board: 'One day, 288 time slots. How does heat change the schedule?',
-        question: 'Can a model capture how people change their routines in extreme heat?',
-        line: 'I fine-tune a diffusion language model on American Time Use Survey diaries. Given a profile and the weather, it generates a day in five-minute intervals. I compare those schedules with real diaries.',
+        board: 'On a hot day, would you move a 3 p.m. errand to the morning?',
+        question: 'Can reinforcement learning teach an agent to adapt its daily routine?',
+        line: 'I’m experimenting with GRPO and its variants and exploring whether to use entropy as a reward signal. To see how well AURA captures changes in people’s routines on hot days, I compare its schedules with diaries from the American Time Use Survey.',
         status: 'Paper in preparation',
-        tags: ['Diffusion models', 'LoRA', 'Reinforcement learning'],
+        tags: ['Reinforcement learning', 'Diffusion LMs', 'LoRA'],
+      },
+      {
+        id: 'secure-dpo',
+        name: 'DPO for code generation',
+        board: 'Train on one protocol. Test on another.',
+        question: 'Can a model trained on one network protocol write code for another?',
+        line: 'I train code models on pairs of implementations using direct preference optimization (DPO). Automated tests tell me which parts of the new protocol the model implements correctly.',
+        status: 'Paper submitted',
+        tags: ['Preference optimization', 'QLoRA', 'Code generation'],
       },
       {
         id: 'steering',
         name: 'Activation steering',
-        board: 'Tune on one topic. Switch topics. Does the model still make fewer mistakes?',
-        question: 'Can a fix for hallucinations work on a new set of questions?',
-        line: 'I adjust the internal activations of reasoning models as they generate answers. I then test whether a setting that helps on one topic also improves factual accuracy on another.',
+        board: 'Same model, same steering. New topic.',
+        question: 'Does steering reduce hallucinations across topics?',
+        line: 'I adjust the internal activations of Qwen and Gemma as they answer questions. When a setting improves accuracy on one topic, I keep it fixed and test it on another.',
         status: 'Paper in preparation',
-        tags: ['Qwen', 'Gemma', 'vLLM'],
-      },
-      {
-        id: 'secure-dpo',
-        name: 'DPO for code',
-        board: 'Five protocols. Two solutions at a time. Which one passes the tests?',
-        question: 'Can a model learn one network protocol and write code for another?',
-        line: 'I train code models on pairs of implementations using direct preference optimization (DPO). I run the generated code through automated tests across five protocols to see which skills transfer.',
-        status: 'In progress',
-        tags: ['Code generation', 'QLoRA', 'Preference learning'],
+        tags: ['Reasoning models', 'Inference-time steering', 'vLLM'],
       },
     ] satisfies ResearchProject[],
     earlier: {
       kicker: 'NTIRE Dense Haze Removal · 2024',
-      title: 'Seeing through uneven haze',
+      title: 'Restoring detail in hazy photos',
       summary:
-        'I paired a lightweight ResNet-based U-Net with histogram equalization to restore detail in hazy photos. Equalizing the images before training raised the peak signal-to-noise ratio by 20%.',
+        'I used histogram equalization to bring out details in low-contrast photos, then trained a lightweight ResNet-based U-Net to remove patches of dense haze.',
       results: [
-        { headline: 'Ranked 16th', label: 'of 128 submissions worldwide' },
+        { headline: '16th', label: 'out of 128 entries worldwide' },
       ],
     },
   },
@@ -183,23 +204,22 @@ export const content = {
       title: 'ChillySOS',
       label: 'HackPSU · Fall 2026',
       badge: 'Best Use of Vultr',
-      tagline: 'If Philadelphia could open just three cooling centers, which would reach the most people at risk?',
+      tagline: 'A city planning tool that simulates how 20,000 Philadelphians move through a day of extreme weather.',
       stats: [
-        { value: '20,000', label: 'simulated residents' },
+        { value: '2M+', label: 'hours of simulated activity' },
         { value: '9.2 s → 1.1 s', label: 'chatbot response time' },
       ],
-      built: [
-        'Combined Census data, NOAA weather records and time-use diaries to simulate who needs shelter each hour.',
-        'Built an iPhone app to find open sites, check in by voice or request help from a volunteer.',
-        'Built a chatbot that answers planners’ questions by querying over two million simulated person-hours in TimescaleDB.',
+      contribution: [
+        'I built the simulation by matching census data with real daily routines from a time-use survey. Each dot on the map follows one of those routines through a recorded heat wave or winter storm.',
+        'I built a Gemini assistant that translates planners’ questions into SQL queries over the simulation. Residents can use the iPhone app I built to find an open center or ask a volunteer for help.',
       ],
-      team: 'My teammates designed the dashboard and branding and trained the models that rank shelter sites.',
-      tags: ['Python', 'Swift / SwiftUI', 'TimescaleDB', 'MapLibre', 'scikit-learn', 'Gemini', 'Auth0'],
+      team: 'My teammates designed the dashboard and trained the models that rank cooling and warming centers.',
+      tags: ['Python', 'SwiftUI', 'TimescaleDB', 'Gemini'],
       images: [
         { label: 'Heat wave', src: '/projects/chillysos-heat.webp', alt: 'ChillySOS dashboard replaying a severe Philadelphia heatwave, with simulated residents on a map and a headline of 10.2 hours of predicted danger for unhoused residents', width: 800, height: 624 },
         { label: 'Winter storm', src: '/projects/chillysos-cold.webp', alt: 'ChillySOS dashboard in winter-storm mode, with simulated residents on a blue-themed map and a headline of 13.8 hours of predicted danger for unhoused residents', width: 800, height: 624 },
       ],
-      caption: 'The dashboard replays a heat wave or winter storm and ranks sites by how many people at risk they can reach.',
+      caption: 'If the city opens three emergency centers, who can reach one? Planners can replay the day hour by hour to find out.',
       links: [
         { label: 'View source', href: 'https://github.com/Achintya-Lakshmanan/chillysos' },
         { label: 'Visit ChillySOS', href: 'https://chillysos.us' },
@@ -209,12 +229,12 @@ export const content = {
       id: 'notchnest',
       title: 'NotchNest',
       label: 'Personal project · macOS · 2026',
-      tagline: 'Hover over the MacBook notch to change the music, join a meeting or send a file without leaving your app.',
-      built: [
-        'Built a floating AppKit panel that keeps keyboard focus in the app you’re using.',
-        'Connected Apple Music, Spotify, EventKit and AirDrop. A countdown timer traces the edge of the notch.',
+      tagline: 'Hover over the MacBook notch to skip a song, join a meeting or send a file with AirDrop.',
+      contribution: [
+        'I built the panel in AppKit and SwiftUI. It opens without taking keyboard focus, so you can change the music and keep typing in the same document.',
+        'Even when the panel is closed, a running timer traces the edge of the notch.',
       ],
-      tags: ['Swift 6', 'AppKit', 'SwiftUI', 'macOS'],
+      tags: ['Swift 6', 'AppKit', 'SwiftUI', 'EventKit'],
       images: [
         { label: 'Music', src: '/projects/notchnest-music.webp', alt: 'NotchNest music panel with artwork, playback controls, and audio output', width: 960, height: 510 },
         { label: 'Calendar', src: '/projects/notchnest-calendar.webp', alt: 'NotchNest calendar panel with a month grid, events, and a reminder', width: 960, height: 510 },
@@ -227,19 +247,17 @@ export const content = {
       title: 'Krypton',
       label: 'Encryptcon · IIT Madras × Temenos · 2024',
       badge: '1st place · 400+ teams',
-      tagline: 'Bank analysts can check when and where a transaction happened alongside the model’s fraud prediction.',
-      built: [
-        'Trained random forest models to flag suspicious transactions in **under five seconds**.',
-        'Connected the models to the dashboard so analysts could investigate each flag.',
+      tagline: 'Bank analysts can review a fraud alert alongside the transaction’s time and location.',
+      contribution: [
+        'I trained the random forest models and connected their predictions to the dashboard. My teammates built the API and database.',
       ],
-      team: 'My teammates built the API and data storage.',
-      tags: ['Python', 'React', 'FastAPI', 'MongoDB', 'Random forest'],
+      tags: ['Python', 'React', 'FastAPI', 'MongoDB'],
       images: [
         { label: 'Dashboard', src: '/projects/krypton-home.webp', alt: 'Krypton dashboard with transaction trends and account activity', width: 1280, height: 803 },
         { label: 'Prediction', src: '/projects/krypton-prediction.webp', alt: 'Transaction details and the model’s fraud prediction', width: 1280, height: 803 },
         { label: 'Map', src: '/projects/krypton-iptrack.webp', alt: 'Krypton showing the location associated with an IP address', width: 1280, height: 803 },
       ],
-      caption: 'The dashboard appears as LAVA in these screenshots.',
+      caption: 'The screenshots show the prototype under the name LAVA.',
       links: [{ label: 'View source', href: 'https://github.com/Achintya-Lakshmanan/Technica_LAVA' }],
     },
   ] satisfies SoftwareProject[],
@@ -253,10 +271,9 @@ export const content = {
       period: 'Apr 2026 – Present',
       category: 'research',
       logo: '/logos/psu.webp',
-      points: [
-        'I use reinforcement learning and LoRA to fine-tune an **8B diffusion language model** that simulates how people spend their day.',
-        'I build tools to test whether steering a reasoning model reduces factual errors when the topic changes.',
-        'I run automated tests across **five network protocols** to see whether a model trained on one can write working code for another.',
+      description: [
+        'For AURA, I use LoRA to fine-tune an **8B diffusion language model**. Given a person’s profile and the weather, the model plans their day in five-minute intervals.',
+        'I also train code models with direct preference optimization (DPO) and measure how well they generalize across **five network protocols**.',
       ],
     },
     {
@@ -268,9 +285,8 @@ export const content = {
       period: 'Aug 2026 – Present',
       category: 'teaching',
       logo: '/logos/psu.webp',
-      points: [
-        'I write assignments and exam questions for **180 students** in CMPSC 461, Programming Language Concepts.',
-        'I grade coursework and help students work through topics like lexical analysis and finite automata during office hours.',
+      description: [
+        'I write assignments and exam questions for **180 students** in CMPSC 461, Programming Language Concepts. In office hours, we work through problems in lexical analysis and finite automata.',
       ],
     },
     {
@@ -283,9 +299,8 @@ export const content = {
       period: 'Sep 2025 – Aug 2026',
       category: 'teaching',
       logo: '/logos/psu.webp',
-      points: [
-        'Supported CMPSC 461 in Fall 2025 and Spring 2026, then CMPSC 311, Systems Programming in C, in Summer 2026.',
-        'Helped students implement projects, design evaluations and interpret the results.',
+      description: [
+        'I helped students debug and test their projects over two semesters of Programming Language Concepts and a summer of Systems Programming in C.',
       ],
     },
     {
@@ -298,11 +313,9 @@ export const content = {
       period: 'Mar – Jun 2025',
       category: 'industry',
       logo: '/logos/lumel.svg',
-      points: [
-        'Built a collaborative JSON editor for **30+ concurrent users** with React, Node.js and WebSockets.',
-        "Automated formula writing for Inforiver, Lumel’s Power BI reporting tool, cutting manual effort by **70%**.",
-        'Made Microsoft Project imports into Power BI **40% faster** by optimizing the parser.',
-        'Built an automated Power BI theme generator, cutting report customization time by **50%**.',
+      description: [
+        'I built an LLM assistant that writes formulas for Inforiver, Lumel’s Power BI reporting tool. It reduced manual work on formulas by **70%**.',
+        'I built a collaborative JSON editor for **30+ concurrent users**. Changes to the Microsoft Project parser made imports **40% faster**, and a theme generator cut report customization time in half.',
       ],
     },
     {
@@ -315,10 +328,9 @@ export const content = {
       period: 'Aug 2024 – Mar 2025',
       category: 'research',
       logo: '/logos/snu.svg',
-      points: [
-        'Built a NeRF-based pipeline, enhanced with Mamba modules, that reconstructs 3D bone structure from a single X-ray.',
-        'Reached **PSNR 28.54** and **LPIPS 0.309** on clinical X-ray datasets, ahead of the 3DGS and GAMBA baselines.',
-        'Reached **96% IoU** on noisy, low-contrast scans in the Fetal Ultrasound Grand Challenge using semi-supervised segmentation.',
+      description: [
+        'I combined NeRF and Mamba to reconstruct 3D bone shapes from a single X-ray. On clinical images, the model outperformed 3DGS and GAMBA with a PSNR of 28.54 and an LPIPS of 0.309.',
+        'For the Fetal Ultrasound Grand Challenge, my segmentation models reached **96% IoU** on noisy, low-contrast scans.',
       ],
     },
     {
@@ -331,10 +343,9 @@ export const content = {
       period: 'May – Jul 2024',
       category: 'industry',
       logo: '/logos/phosphene.png',
-      points: [
-        'Led a team of five building a PyTorch deepfake detector. It reached **91% accuracy** and took about **5 seconds** per video.',
-        'Raised F1 by **22%** relative to baseline by training on blurred, compressed and color-shifted video.',
-        'Applied the MINTIME detector to videos with several faces, and generated test deepfakes with DeepFaceLab.',
+      description: [
+        'I led a five-person team that built a deepfake detector in PyTorch. It reached **91% accuracy** and took about five seconds per video.',
+        'Training on blurred, compressed and color-shifted footage improved the F1 score by **22%** relative to our baseline.',
       ],
     },
     {
@@ -347,9 +358,8 @@ export const content = {
       period: 'Feb – May 2024',
       category: 'industry',
       logo: '/logos/culvii.svg',
-      points: [
-        'Built a student-management portal in Next.js and Node.js, with class tracking and onboarding.',
-        'Integrated GPT-based assistants into a gamified learning platform, and tuned their conversation flow and response time.',
+      description: [
+        'I built a Next.js and Node.js portal for onboarding students and tracking classes. On the learning platform, I added GPT assistants and tuned their response times.',
       ],
     },
     {
@@ -362,10 +372,9 @@ export const content = {
       period: 'May 2023 – Jan 2024',
       category: 'industry',
       logo: '/logos/optisol.png',
-      points: [
-        'Deployed a YOLOv8 soot detector on a Jetson Nano with **98% accuracy at 25 FPS**.',
-        'Built a GPT-4 issue-resolution app with React and FastAPI, improving employee issue turnaround by **20%**.',
-        'Built a UI design generator with React, FastAPI and Stable Diffusion, fine-tuning the diffusion models in PyTorch.',
+      description: [
+        'I deployed a YOLOv8 soot detector on a Jetson Nano. It ran at **25 frames per second** with **98% accuracy**.',
+        'A GPT-4 support app I built cut the time it took to resolve employee issues by **20%**.',
       ],
     },
     {
@@ -378,21 +387,20 @@ export const content = {
       period: 'Sep – Nov 2022',
       category: 'research',
       logo: '/logos/snu.svg',
-      points: [
-        'Built Tamil text-to-speech systems and deployed a Tacotron voice-cloning model.',
-        'Researched voice transcreation for Tamil versions of IIT online courses, reaching a naturalness score of about **3.5 / 5**.',
+      description: [
+        'I built Tamil text-to-speech models and deployed a Tacotron voice cloning system. Our Tamil narration for IIT online courses scored about **3.5 out of 5** for naturalness.',
       ],
     },
   ] satisfies Experience[],
   about: [
-    'I’m from Chennai and studied AI at Shiv Nadar University. In the speech lab, I worked on Tamil narration for online courses.',
-    'Four industry internships later, I’m at Penn State, where I split my time between NLP research and teaching programming languages.',
+    'The red string on my whiteboard starts in Chennai, where I studied AI and data science at Shiv Nadar University. I worked on Tamil speech synthesis and on reconstructing bones in 3D from a single X-ray.',
+    'After four industry internships, I moved to State College. I now split my time between the NLP lab and teaching programming languages at Penn State.',
     'The other keyboard in my room is for music. I earned a Grade 6 distinction in electronic keyboard from Trinity College London.',
   ],
   education: [
     {
       id: 'ms-psu',
-      degree: 'MS Computer Science and Engineering',
+      degree: 'MS in Computer Science and Engineering',
       institution: 'Pennsylvania State University',
       location: 'University Park, PA',
       period: 'Expected May 2027',
@@ -401,7 +409,7 @@ export const content = {
     },
     {
       id: 'btech-snu',
-      degree: 'BTech Artificial Intelligence and Data Science',
+      degree: 'BTech in Artificial Intelligence and Data Science',
       institution: 'Shiv Nadar University Chennai',
       location: 'Chennai, India',
       period: 'June 2025',
@@ -426,7 +434,7 @@ export const content = {
   },
   achievements: [
     { title: 'Winner, Best Use of Vultr', detail: 'HackPSU Fall 2026 · ChillySOS', organization: 'HackPSU' },
-    { title: '1st place of 400+ teams, Encryptcon', detail: 'IIT Madras × Temenos · Krypton', organization: 'IIT Madras', logo: '/logos/iitm.ico' },
+    { title: '1st place at Encryptcon, out of 400+ teams', detail: 'IIT Madras × Temenos · Krypton', organization: 'IIT Madras', logo: '/logos/iitm.ico' },
     { title: 'NPTEL Gold + Elite (top 2%) and Silver + Elite (top 5%)', detail: 'Soft Computing, IIT Kharagpur · Applied Accelerated AI, IIT Palakkad', organization: 'IIT Kharagpur', logo: '/logos/iitkgp.png' },
   ] satisfies Achievement[],
   skills: [
@@ -436,5 +444,5 @@ export const content = {
     { category: 'Databases', skills: ['PostgreSQL / TimescaleDB', 'MongoDB'] },
   ],
   contactCopy:
-    "I finish my MS at Penn State in May 2027 and I’m looking for a full-time software or ML engineering role. If you’re hiring or want to talk research, email me.",
+    "I’m looking for a full-time ML or software engineering role after graduation in May 2027. If your team trains or evaluates language models, I’d love to hear what you’re working on.",
 }

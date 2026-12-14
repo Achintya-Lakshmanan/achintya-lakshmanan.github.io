@@ -25,16 +25,16 @@ Edit the `content` object (and the TypeScript interfaces at the top of the file 
 
 ### What lives where
 
-- **Hero** → `hero` (`eyebrow`, `sub`, and `demo`, the caption on the live panel), `socials`. The headline sentence is in `components/Hero.tsx`.
-- **Research** → `research.interests` (the lead), `research.current` (the three large cards: what each project asks, never what it found), `research.publication` (the compact published card and its two results), `research.earlier` (the haze-removal card).
-- **Engineering** → `software`. Optional `badge`, `stats`, `team`, `images`, `caption`, `links`, and `frame` (an address shown in a browser bar above each screenshot).
-- **Experience** → `experience`, most recent first, with a `points` list each. `short`, `start` and `end` (YYYY-MM; leave `end` out for a current role) place the role on the chart. `timeline.from` and `timeline.to` set the chart's range, so move `to` forward as time passes.
+- **Hero** → `hero` (graduation, role, introduction) and `socials`.
+- **Research** → `research.interests`, `research.current` (including the whiteboard text), `research.preprints` and `research.earlier`.
+- **Projects** → `software`. Each `contribution` is a list of paragraphs. Use `team` to credit collaborators.
+- **Experience** → `experience`. The `description` paragraphs appear on the page. The pinboard uses `short`, `title` and `start`.
 - **About** → `about` (paragraphs), `photo`, `education`, `achievements`, `skills`.
 - **Contact** → `contactCopy`, `email`.
 
-In any string rendered through `<RichText>` (hero `sub`, experience `points`), wrap a figure in `**double asterisks**` to highlight it. `Prof. Rui Zhang` is linked wherever it appears in those strings.
+In any string rendered through `<RichText>` (hero `sub`, research `interests`, project `contribution`, role `description`), wrap a figure in `**double asterisks**` to highlight it. `Prof. Rui Zhang` is linked wherever it appears in those strings.
 
-Keep `research.current` at three cards, or a multiple of three, so no card sits alone on a row.
+The opening research shot shows the first project in `research.current`.
 
 ## Deploy to GitHub Pages
 
@@ -136,10 +136,9 @@ Switch between them with the tabs or the number keys 1 to 6. The page is not par
 ## Content and metadata
 
 - Verify factual claims against the résumé and source code. Do not publish private paths, draft metrics, links to private repositories, or a phone number.
-- Unpublished research (AURA, steering, DPO for secure code) gets a question and a one-line description only. No results, scale figures or target venues until the papers are out.
-- The DPO project is separate from the published paper and does not involve steering. Do not describe it as a follow-up.
-- The haze challenge's name is not on the site because it has not been confirmed. Do not invent one.
-- The published paper's figures (3,242 programs, 96% fewer vulnerabilities, 58.55% → 22.19%) are the ones in its arXiv abstract.
+- Unpublished research (AURA, steering, DPO for code generation) gets a question and a one-line description only. No results, scale figures or target venues until the papers are out.
+- The DPO project is separate from the code repair preprint and does not involve steering. Do not describe it as a follow-up.
+- The code repair preprint's figures (3,242 programs, 96% fewer vulnerabilities, 58.55% → 22.19%) are the ones in its arXiv abstract.
 - The context-sharing and search-guided SQL projects are left off the site for now, as are the résumé and CV downloads.
-- Say what was built by whom on team projects (`built` and `team`).
+- Say what was built by whom on team projects (`contribution` and `team`).
 - Update `index.html`, `public/social-card.svg`, `public/social-card.png`, `public/robots.txt`, and `public/sitemap.xml` together when the canonical URL or public positioning changes.

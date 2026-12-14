@@ -20,8 +20,8 @@ export function Hero() {
           <p className="hero-claim">{content.hero.role}</p>
           <p className="hero-sub"><RichText text={content.hero.sub} /></p>
           <div className="hero-actions">
-            <a className="button button-ink button-large" href="#engineering">View projects <IconArrowDown /></a>
-            <a className="button button-large" href="#research">Research <IconArrowDown /></a>
+            <a className="button button-ink button-large" href="#research">Research <IconArrowDown /></a>
+            <a className="button button-large" href="#engineering">Projects <IconArrowDown /></a>
             {github && <a className="social-link" href={github.href} target="_blank" rel="noopener noreferrer" aria-label="GitHub"><IconGitHub size={23} /></a>}
             {linkedin && <a className="social-link" href={linkedin.href} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><IconLinkedIn size={21} /></a>}
           </div>

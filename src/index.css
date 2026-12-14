@@ -159,10 +159,6 @@ html.plain .chapter + .chapter > .gate, html.no-room .chapter + .chapter > .gate
 .card-title-small { font-size: 28px; line-height: 1.18; text-wrap: pretty; }
 .card-lead { font-weight: 600; font-size: 17px; line-height: 1.4; }
 .card-links { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 6px; }
-.points { padding-left: 20px; list-style: square; }
-.points li + li { margin-top: 6px; }
-.points li::marker { color: var(--violet); }
-
 .question { font-size: 20px; line-height: 1.32; font-weight: 600; text-wrap: pretty; color: var(--violet); }
 
 .org-logo {
@@ -279,7 +275,8 @@ html.plain .chapter + .chapter > .gate, html.no-room .chapter + .chapter > .gate
 }
 .results dt { color: var(--muted); }
 .results strong { display: block; margin: 3px 0; color: var(--violet); font: 400 27px/1.25 var(--display); }
-.project { scroll-margin-top: calc(var(--header) + 20px); }
+.preprint-link { display: inline-block; margin-top: 8px; font-size: 15px; }
+.project, #preprint { scroll-margin-top: calc(var(--header) + 20px); }
 .project .results > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
 .project .kicker { letter-spacing: .035em; }
 .shots { margin: 20px 0 24px; }
@@ -314,7 +311,7 @@ html:has(dialog[open]) { overflow: hidden; }
 .role-head { display: flex; align-items: center; gap: 14px; }
 .role-head h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 27px; line-height: 1.05; text-transform: uppercase; }
 .role-head p { margin: 4px 0 0; font-family: var(--mono); font-size: 12.5px; }
-.role .points { font-size: 16px; }
+.role > p:not(.card-top), .project > p { text-wrap: pretty; }
 
 .about-intro { display: grid; grid-template-columns: 150px 1fr; gap: 20px; align-items: start; }
 .about-intro > * + * { margin-top: 0; }

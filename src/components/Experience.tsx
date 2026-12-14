@@ -64,7 +64,7 @@ export function Experience() {
               <p className="muted">{role.organization}</p>
             </div>
           </div>
-          <ul className="points">{role.points.map((point) => <li key={point}><RichText text={point} /></li>)}</ul>
+          {role.description.map((paragraph) => <p key={paragraph}><RichText text={paragraph} /></p>)}
         </li>)}
       </ol>
     </section>
