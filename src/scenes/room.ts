@@ -421,7 +421,7 @@ interface Board { id: string; title: string; lines: string; foot: string }
 
 /** What the whiteboard says while each research card is being read. */
 const BOARDS: Record<string, Board> = {
-  ...Object.fromEntries(content.research.current.map((project) => [project.id, { id: project.id, title: project.name, lines: project.question, foot: project.status }])),
+  ...Object.fromEntries(content.research.current.map((project) => [project.id, { id: project.id, title: project.name, lines: project.board, foot: project.status }])),
   publication: { id: 'publication', title: 'Secure code, repaired', lines: 'A model fixes its own C and C++ with compiler errors, CodeQL and KLEE in the loop.', foot: content.research.publication.venue + ' · ' + content.research.publication.year },
   haze: { id: 'haze', title: 'Haze removal', lines: 'Restoring photos taken through thick, uneven haze.', foot: content.research.earlier.kicker },
 }
@@ -585,7 +585,7 @@ function whiteboard(board?: Board) {
     context.fillStyle = COLOURS.violet
     context.font = `400 96px ${FONT.display}`
     const title = board.title.toUpperCase()
-    context.fillText(title, 56, 40)
+    context.fillText(title, 56, 40, 900)
     const titleWidth = Math.min(900, context.measureText(title).width)
     context.strokeStyle = COLOURS.mint
     context.lineWidth = 8
@@ -630,8 +630,13 @@ function doodle(context: CanvasRenderingContext2D, id: string, x: number, y: num
   }
   const { ink, violet, mint } = COLOURS
   if (id === 'aura') {
-    // A city, its people, and the water coming up.
-    for (const [left, width, height] of [[-150, 60, 150], [-84, 50, 200], [-28, 70, 120], [48, 56, 175], [110, 44, 105]]) {
+    // The sun over a city on a hot day.
+    ring('#D55426', 7, 36, -96, 32)
+    for (let k = 0; k < 8; k++) {
+      const angle = k * Math.PI / 4
+      line('#D55426', 6, [46, 59].map(r => [36 + Math.cos(angle) * r, -96 + Math.sin(angle) * r]))
+    }
+    for (const [left, width, height] of [[-150, 60, 150], [-84, 50, 200], [-28, 70, 120], [48, 56, 109], [110, 44, 105]]) {
       line(ink, 6, [[left, 90], [left, 90 - height], [left + width, 90 - height], [left + width, 90]])
       for (let wy = 90 - height + 22; wy < 70; wy += 34) line(violet, 5, [[left + 14, wy], [left + 22, wy]])
     }
@@ -640,7 +645,7 @@ function doodle(context: CanvasRenderingContext2D, id: string, x: number, y: num
       line(ink, 5, [[px, 113], [px, 138]])
       line(ink, 5, [[px - 12, 124], [px, 118], [px + 12, 124]])
     }
-    for (const wy of [150, 172]) line(mint, 7, Array.from({ length: 23 }, (_, k) => [-170 + k * 15, wy + Math.sin(k * 1.3) * 7]))
+    line(mint, 7, [[-157, 149], [157, 149]])
   } else if (id === 'steering') {
     // A wheel, being turned.
     ring(ink, 9, 0, 0, 120)
@@ -1015,7 +1020,7 @@ const SHOTS = {
  * the end of the desk, so its leader never crosses me), Contact down the wall below the window. On a phone, Engineering
  * goes on the floor left of the chair and Contact below the plant. */
 const TAG_OFFSETS: [number, number][] = [[0, 0], [-175, 105], [0, 0], [0, 0], [10, 100]]
-const TAG_OFFSETS_PHONE: [number, number][] = [[0, 0], [-95, 48], [0, 0], [0, 0], [0, 125]]
+const TAG_OFFSETS_PHONE: [number, number][] = [[-16, -6], [-95, 48], [0, 0], [14, -4], [0, 125]]
 
 /** The desk lamp's bulb, under its shade. */
 const LAMP_BULB = v(-0.49, 1.71, 1.2)
@@ -1080,7 +1085,7 @@ export interface RoomOptions {
   /** The tour carries `data-chapter` (-1 in the hero) and `data-beat`; its column of chapters sits beside the room. */
   tour: HTMLElement
   column: HTMLElement
-  /** One section per chapter. Each is marked `is-arrived` once the camera has reached its corner. */
+  /** One section per chapter. */
   sections: HTMLElement[]
   header: HTMLElement
   /** A tag for each corner, shown beside it in the hero, and a caption saying what is on show in the tour. */
@@ -1140,13 +1145,16 @@ export async function createRoom(canvas: HTMLCanvasElement, options: RoomOptions
     loadTexture('/projects/chillysos-heat.webp').then((texture) => cover(texture, 0.58 / 0.34, 1)),
     loadTexture('/projects/notchnest-music.webp').then((texture) => laptopScreen(texture.image as HTMLImageElement)),
   ])
-  // Krypton's own screens, from its repository: the dashboard, a prediction, and an IP traced to a map. Not waited
-  // for: they are a chapter away, and until they come the monitor keeps ChillySOS up.
-  const krypton: THREE.Texture[] = []
   let disposed = false
-  Promise.all(['home', 'prediction', 'iptrack'].map((name) => loadTexture(`/projects/krypton-${name}.webp`).then((texture) => cover(texture, 0.58 / 0.34, 1))))
-    .then((list) => (disposed ? list.forEach((texture) => texture.dispose()) : krypton.push(...list)))
-    .catch(() => {})
+  // The gallery is also the source of truth for the desk. Only load an alternate
+  // screenshot when it is selected, including when returning from text view.
+  const screens = new Map<string, THREE.Texture>([
+    ['/projects/chillysos-heat.webp', dashboard],
+    ['/projects/notchnest-music.webp', notchnest],
+  ])
+  const galleries = new Map(content.software.map(project => [
+    project.id, document.getElementById(project.id)?.querySelector<HTMLElement>('.shots'),
+  ]))
 
   const scene = new THREE.Scene()
   const world = new THREE.Group()
@@ -1266,7 +1274,8 @@ export async function createRoom(canvas: HTMLCanvasElement, options: RoomOptions
   batch.add(ink, box([0.54, 0.001, 0.35]), onLid([0, -0.0005, 0.18]))
   batch.add(ink, box([0.055, 0.002, 0.02]), onLid([0, -0.0025, 0.328]))
   // The screen, up to the notch's lower edge, with NotchNest open out of the notch.
-  single(world, new THREE.MeshBasicMaterial({ map: notchnest }), new THREE.PlaneGeometry(0.52, 0.323), onLid([0, -0.0015, 0.1765], [Math.PI / 2, 0, 0]))
+  const laptopMaterial = new THREE.MeshBasicMaterial({ map: notchnest })
+  single(world, laptopMaterial, new THREE.PlaneGeometry(0.52, 0.323), onLid([0, -0.0015, 0.1765], [Math.PI / 2, 0, 0]))
 
   // The keyboard: a 75% board, light caps on a dark case, the modifiers darker, Esc and Enter picked out.
   const KEY = 0.038
@@ -1811,6 +1820,31 @@ export async function createRoom(canvas: HTMLCanvasElement, options: RoomOptions
   // half rate, or not at all while paused.
   let stirred = performance.now()
   const stir = () => { stirred = performance.now() }
+  const pending = new Set<string>()
+  const updateScreens = () => {
+    for (const [id, gallery] of galleries) {
+      const src = gallery?.dataset.screen
+      if (!src || pending.has(src) || screens.has(src)) continue
+      pending.add(src)
+      loadTexture(src).then(texture => {
+        if (disposed) return texture.dispose()
+        if (id === 'notchnest') {
+          screens.set(src, laptopScreen(texture.image as HTMLImageElement))
+          texture.dispose()
+        } else {
+          screens.set(src, cover(texture, 0.58 / 0.34, 1))
+        }
+        stir()
+      }).catch(() => {}).finally(() => pending.delete(src))
+    }
+    stir()
+  }
+  const galleryWatcher = new MutationObserver(updateScreens)
+  galleries.forEach(gallery => {
+    if (gallery) galleryWatcher.observe(gallery, { attributes: true, attributeFilter: ['data-screen'] })
+  })
+  updateScreens()
+  const selected = (id: string) => screens.get(galleries.get(id)?.dataset.screen ?? '')
   const themeWatcher = new MutationObserver(stir)
   themeWatcher.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] })
   window.addEventListener('scroll', stir, { passive: true })
@@ -1854,7 +1888,7 @@ export async function createRoom(canvas: HTMLCanvasElement, options: RoomOptions
   // The canvas is behind the page, so a click on the room arrives on whatever empty part of the page covers it.
   const onClick = (event: MouseEvent) => {
     const where = event.target as HTMLElement | null
-    if (hot < 0 || !where || where.closest('a, button, .panel, .card, .site-header')) return
+    if (hot < 0 || !where || where.closest('a, button, .hero-intro, .card, .site-header')) return
     tags[hot]?.click()
   }
   window.addEventListener('pointermove', onMove)
@@ -1925,7 +1959,6 @@ export async function createRoom(canvas: HTMLCanvasElement, options: RoomOptions
   let flight = 0 // seconds since the plane last left
   let open = 0 // how far the window is open
   let shownBeat = ''
-  let kryptonSince = 0
   let shownCaption = ''
   let last = performance.now()
   let request = 0
@@ -1957,14 +1990,11 @@ export async function createRoom(canvas: HTMLCanvasElement, options: RoomOptions
     const beat = tour.dataset.beat ?? 'top'
     if (beat !== shownBeat) {
       shownBeat = beat
-      boardMaterial.map = boardFor(chapter === 0 ? beat : '')
-      // The projects are on the monitor while the chapter about them is read; the rest of the time, a game.
-      monitorMaterial.map = chapter !== 1 ? game.texture : beat === 'krypton' ? (krypton[0] ?? dashboard) : dashboard
-      kryptonSince = clock
+      boardMaterial.map = boardFor(chapter === 0 ? (beat === 'research' ? 'publication' : beat) : '')
       if (chapter === 4) flight = 0
     }
-    // Krypton's screens take turns, a few seconds each (not with reduced motion: it stays on the dashboard).
-    if (beat === 'krypton' && chapter === 1 && krypton.length) monitorMaterial.map = reducedMotion ? krypton[0] : krypton[Math.floor((clock - kryptonSince) / 4) % krypton.length]
+    laptopMaterial.map = selected('notchnest') ?? notchnest
+    monitorMaterial.map = chapter !== 1 ? game.texture : selected(beat === 'krypton' ? beat : 'chillysos') ?? dashboard
     // The game is the room's at rest: in the other chapters it is turned down, so it doesn't pull the eye.
     monitorMaterial.color.setScalar(monitorMaterial.map === game.texture && chapter >= 0 ? 0.5 : 1)
     // The game plays on at a dozen frames a second, as long as it is on the screen.
@@ -1987,7 +2017,6 @@ export async function createRoom(canvas: HTMLCanvasElement, options: RoomOptions
     } else current.at.lerpVectors(from.at, move.to.at, s).addScaledVector(move.outward, Math.sin(Math.PI * s) * move.reach)
     current.look.lerpVectors(from.look, move.to.look, s)
     current.fov = lerp(from.fov, move.to.fov, s)
-    if (move.t >= 1 && move.chapter >= 0) sections[move.chapter]?.classList.add('is-arrived')
 
     // ── framing: the room sits in the space the text leaves free ──
     const top = header.offsetHeight
@@ -1997,15 +2026,16 @@ export async function createRoom(canvas: HTMLCanvasElement, options: RoomOptions
     if (W >= 900) {
       const introRight = intro.getBoundingClientRect().right
       const columnLeft = column.getBoundingClientRect().left
-      fx = lerp((introRight + W) / 2, columnLeft / 2, opened) / W
+      const space = W - introRight
+      fx = lerp(introRight + space * 0.55, columnLeft / 2, opened) / W
       fy = (top + H) / 2 / H
-      short = Math.min(lerp(W - introRight, columnLeft, opened), H - top)
+      short = Math.min(lerp(space * 0.82, columnLeft, opened), H - top)
     } else {
       const introTop = Math.max(top + 120, intro.getBoundingClientRect().top)
-      fx = 0.5
+      fx = 0.5 + 0.055 * (1 - opened) * Math.min(W, introTop - top) / W
       // On a phone the cards cover the lower part of the screen, so the corner on show sits above them.
       fy = lerp((top + introTop) / 2, (top + H * 0.62) / 2, opened) / H
-      short = Math.min(W, lerp(introTop - top, H * 0.62 - top, opened))
+      short = lerp(Math.min(W * 0.87, introTop - top), Math.min(W, H * 0.62 - top), opened)
     }
     camera.position.copy(current.at)
     if (chapter < 0 && pointing) camera.position.applyAxisAngle(new THREE.Vector3(0, 1, 0), pointer.x * 0.06)
@@ -2224,6 +2254,7 @@ export async function createRoom(canvas: HTMLCanvasElement, options: RoomOptions
       cancelAnimationFrame(request)
       watcher.disconnect()
       themeWatcher.disconnect()
+      galleryWatcher.disconnect()
       window.removeEventListener('scroll', stir)
       window.removeEventListener('pointermove', onMove)
       document.documentElement.removeEventListener('pointerleave', onLeave)
@@ -2245,12 +2276,10 @@ export async function createRoom(canvas: HTMLCanvasElement, options: RoomOptions
       })
       boards.forEach((texture) => texture.dispose())
       disposed = true
-      krypton.forEach((texture) => texture.dispose())
+      screens.forEach((texture) => texture.dispose())
       game.texture.dispose()
       leaders.forEach((leader) => leader.remove())
-      dashboard.dispose()
       editor.dispose()
-      notchnest.dispose()
       lines.dispose()
       colour.dispose()
       inkMaterial.dispose()

@@ -1,13 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <rect x="1" y="1" width="30" height="30" fill="#2457f5" stroke="#171717" stroke-width="2"/>
-  <text
-    x="16"
-    y="22"
-    text-anchor="middle"
-    font-family="system-ui, sans-serif"
-    font-weight="700"
-    font-size="16"
-    fill="#ffffff"
-  >AL</text>
-  <circle cx="27" cy="5" r="3" fill="#c9f31d" stroke="#171717"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <path fill="#5B3CC4" d="M3 3h29v29H3z"/>
+  <path fill="#0D0D0F" d="M0 0h29v29H0z"/>
+  <path fill="#3DDC97" fill-rule="evenodd" d="M5 23 8 6h5l3 17h-4l-.4-3H9.4L9 23Zm5-6h1.2l-.6-7ZM17 6h4v13h4v4h-8Z"/>
 </svg>

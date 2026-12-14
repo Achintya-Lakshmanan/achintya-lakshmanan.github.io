@@ -1,14 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Room as Scene } from '../scenes/room'
 import { usePlain } from '../hooks/usePlain'
-
-const CORNERS = [
-  { label: 'Research', href: '#research' },
-  { label: 'Engineering', href: '#engineering' },
-  { label: 'Experience', href: '#experience' },
-  { label: 'About', href: '#about' },
-  { label: 'Contact', href: '#contact' },
-]
+import { content } from '../data/content'
+import { Navbar } from './Navbar'
 
 /**
  * The 3D room, on a canvas behind the whole page (see `scenes/room.ts`). Over it: a tag beside each corner of the
@@ -39,19 +33,20 @@ export function Room() {
     let disposed = false
     // three.js is loaded only in the browser, after the page's text is already readable.
     import('../scenes/room')
-      .then(({ createRoom }) => createRoom(canvas, {
-        hero, intro, tour, column, sections, header, caption,
-        tags: tagRefs.current.filter((tag): tag is HTMLAnchorElement => tag !== null),
-        running: !reducedMotion, reducedMotion,
-      }))
-      .then((scene) => {
+      .then(async ({ createRoom }) => {
+        if (disposed) return
+        const scene = await createRoom(canvas, {
+          hero, intro, tour, column, sections, header, caption,
+          tags: tagRefs.current.filter((tag): tag is HTMLAnchorElement => tag !== null),
+          running: !reducedMotion, reducedMotion,
+        })
         if (disposed) return scene.dispose()
         sceneRef.current = scene
         setReady(true)
       })
       .catch(() => {
         // No WebGL: the page reads as a plain list, with a still of the room in the hero.
-        document.documentElement.classList.add('no-room')
+        if (!disposed) document.documentElement.classList.add('no-room')
       })
     return () => {
       disposed = true
@@ -59,7 +54,6 @@ export function Room() {
       sceneRef.current = null
       // The room marks the page live on its first frame; with it gone the page goes back to plain paper.
       document.documentElement.classList.remove('room-live')
-      sections.forEach((section) => section.classList.remove('is-arrived'))
       setReady(false)
     }
   }, [plain])
@@ -69,14 +63,19 @@ export function Room() {
     setRunning(!running)
   }
 
+  const label = running ? 'Pause room animation' : 'Play room animation'
   return <>
+    <Navbar playback={<button type="button" disabled={!ready} className="nav-button nav-icon room-pause" onClick={toggle} aria-label={label} title={label}>
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden>
+        <path d={running ? 'M4 3h4v14H4zM12 3h4v14h-4z' : 'M5 2l13 8-13 8z'} />
+      </svg>
+    </button>} />
     <canvas ref={canvasRef} className="room-canvas" aria-hidden />
     <nav className="room-tags" aria-label="Corners of the room">
-      {CORNERS.map((corner, index) => <a key={corner.href} ref={(node) => { tagRefs.current[index] = node }} className="room-tag" href={corner.href}>
+      {content.nav.map((corner, index) => <a key={corner.href} ref={(node) => { tagRefs.current[index] = node }} className="room-tag" href={corner.href}>
         <span>0{index + 1}</span>{corner.label}
       </a>)}
     </nav>
     <p ref={captionRef} className="room-caption" aria-hidden />
-    {ready && <button type="button" className="room-pause" onClick={toggle}>{running ? 'Pause the room' : 'Play the room'}</button>}
   </>
 }

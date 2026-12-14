@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { content } from '../data/content'
 import { setPlain, usePlain } from '../hooks/usePlain'
 import { useActiveSection } from '../hooks/useScrollSpy'
@@ -7,7 +7,7 @@ import { IconMoon, IconSun } from './Icons'
 
 const sectionIds = content.nav.map((item) => item.href.slice(1))
 
-export function Navbar() {
+export function Navbar({ playback }: { playback: ReactNode }) {
   const active = useActiveSection(sectionIds)
   const { theme, toggleTheme } = useTheme()
   const plain = usePlain()
@@ -35,8 +35,10 @@ export function Navbar() {
       document.removeEventListener('pointerdown', onPointer)
     }
   }, [open])
-  const links = (className: string) => content.nav.map((item, index) => <a key={item.href} className={className} href={item.href}
-    aria-current={active === item.href.slice(1) ? 'location' : undefined} onClick={() => setOpen(false)}>0{index + 1} {item.label}</a>)
+  const links = (className: 'nav-link' | 'nav-sheet-link') => content.nav.map((item, index) => <a key={item.href} className={className} href={item.href}
+    aria-current={active === item.href.slice(1) ? 'location' : undefined} onClick={() => setOpen(false)}>
+    {className === 'nav-sheet-link' && `0${index + 1} `}{item.label}
+  </a>)
 
   return (
     <header className="site-header">
@@ -50,8 +52,9 @@ export function Navbar() {
           <button ref={menuButton} type="button" className="nav-button nav-menu" aria-expanded={open} aria-controls="chapter-menu"
             onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'}</button>
           <button type="button" className="nav-button nav-skip" onClick={() => setPlain(!plain)}>
-            {plain ? 'Show the room' : 'Skip the room'}
+            {plain ? 'Room view' : 'Text view'}
           </button>
+          {playback}
           <button type="button" className="nav-button nav-icon" onClick={toggleTheme} aria-label={label} title={label}>
             {theme === 'dark' ? <IconSun /> : <IconMoon />}
           </button>
@@ -62,7 +65,7 @@ export function Navbar() {
         <div className="page-width">
           {links('nav-sheet-link')}
           <button type="button" className="nav-sheet-link nav-sheet-skip" onClick={() => { setPlain(!plain); setOpen(false) }}>
-            {plain ? 'Show the room' : 'Skip the room'}
+            {plain ? 'Room view' : 'Text view'}
           </button>
         </div>
       </div>

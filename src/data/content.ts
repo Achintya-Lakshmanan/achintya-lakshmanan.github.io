@@ -12,8 +12,6 @@ export interface Publication {
   year: string
   authors: string[]
   summary: string
-  /** What it found, in a sentence. */
-  findings: string
   /** What I did on it. */
   contribution: string
   link: string
@@ -21,11 +19,6 @@ export interface Publication {
     model: string
     headline: string
     label: string
-    /** Bar lengths as percentages of the track. */
-    before: number
-    after: number
-    beforeLabel: string
-    afterLabel: string
   }[]
 }
 
@@ -35,6 +28,7 @@ export interface ResearchProject {
   name: string
   /** The question the project asks. */
   question: string
+  board: string
   line: string
   status: string
   tags: string[]
@@ -46,16 +40,13 @@ export interface SoftwareProject {
   label: string
   badge?: string
   tagline: string
-  summary: string
   stats?: { value: string; label: string }[]
   /** What I personally built, one item per line. */
   built: string[]
   team?: string
   tags: string[]
-  images?: { src: string; alt: string; width: number; height: number }[]
+  images?: { label: string; src: string; alt: string; width: number; height: number }[]
   caption?: string
-  /** Address shown in a browser bar above each screenshot, for projects that are websites. */
-  frame?: string
   links?: Link[]
 }
 
@@ -104,53 +95,45 @@ export const content = {
   photo: '/me.webp',
   advisor: { name: 'Prof. Rui Zhang', href: 'https://ryanzhumich.github.io/' },
   hero: {
-    eyebrow: 'MS CSE · Penn State NLP Group · graduating May 2027',
-    sub: "I'm a master's student in Prof. Rui Zhang's NLP group at Penn State. My research trains LLM agents to act the way real people do in a disaster, and steers reasoning models so they hallucinate less. Before grad school I shipped ML and full-stack products across four internships. I'm looking for software and ML engineering roles.",
+    availability: 'Available after May 2027',
+    role: 'Software engineer & ML researcher',
+    sub: "I’m a master’s student at Penn State working on **reinforcement learning for large language models**. I study how feedback on one task shapes the way an LLM approaches a new one.",
   },
   socials: [
     { label: 'GitHub', href: 'https://github.com/Achintya-Lakshmanan' },
     { label: 'LinkedIn', href: 'https://linkedin.com/in/achintya975' },
   ] satisfies Link[],
   nav: [
-    { label: 'research', href: '#research' },
-    { label: 'engineering', href: '#engineering' },
-    { label: 'experience', href: '#experience' },
-    { label: 'about', href: '#about' },
-    { label: 'contact', href: '#contact' },
+    { label: 'Research', href: '#research' },
+    { label: 'Projects', href: '#engineering' },
+    { label: 'Experience', href: '#experience' },
+    { label: 'About', href: '#about' },
+    { label: 'Contact', href: '#contact' },
   ] satisfies Link[],
   // The experience chart runs from the first month to the last; roles with no `end` run to the right edge.
   timeline: { from: '2022-08', to: '2026-12' },
   research: {
     interests:
-      "I work on getting language models to behave reliably: fine-tuning them to simulate how real people behave, steering reasoning models to hallucinate less, and training code models with preference optimization. Next I want to take this into reinforcement learning, where a model learns from the results of its own actions.",
+      "I work with Prof. Rui Zhang in the Penn State NLP Group. I use reinforcement learning to train language models to simulate human behavior. I also study how to make their answers more factual and their code more reliable.",
     publication: {
-      title: 'Improving LLM-Assisted Secure Code Generation through Retrieval-Augmented Generation and Multi-Tool Feedback',
+      title: 'Improving LLM-Assisted Secure Code Generation through Retrieval-Augmented-Generation and Multi-Tool Feedback',
       venue: 'arXiv',
       year: '2026',
       authors: ['Vidyut Sriram', 'Sawan Pandita', 'Achintya Lakshmanan', 'Aneesh Shamraj', 'Suman Saha'],
       summary:
-        'A loop in which a model repairs its own C and C++ using compiler errors, CodeQL scans and KLEE symbolic execution, with earlier successful repairs retrieved as examples. Evaluated on 3,242 programs.',
-      findings: 'Repair cut security vulnerabilities by 96% for DeepSeek-Coder-1.3B, and the critical security defect rate from 58.55% to 22.19% for CodeLlama-7B.',
-      contribution: 'I built the retrieval-based remediation pipeline.',
+        'We tested whether language models could repair their own C and C++ code across 3,242 programs using feedback from three analysis tools.',
+      contribution: 'I built the retrieval pipeline that finds similar bugs and shows the model which fixes worked.',
       link: 'https://arxiv.org/abs/2601.00509',
       results: [
         {
           model: 'DeepSeek-Coder-1.3B',
           headline: '−96%',
           label: 'security vulnerabilities',
-          before: 100,
-          after: 4,
-          beforeLabel: 'before repair',
-          afterLabel: 'after',
         },
         {
           model: 'CodeLlama-7B',
           headline: '58.55% → 22.19%',
           label: 'critical security defect rate',
-          before: 58.55,
-          after: 22.19,
-          beforeLabel: 'before repair',
-          afterLabel: 'after',
         },
       ],
     } satisfies Publication,
@@ -159,33 +142,36 @@ export const content = {
       {
         id: 'aura',
         name: 'AURA',
-        question: 'Can LLM agents reproduce how real people behave in a disaster?',
-        line: 'Building simulations on LLMs and diffusion language models, and checking them against how people actually behave.',
+        board: 'One day, 288 time slots. How does heat change the schedule?',
+        question: 'Can a model capture how people change their routines in extreme heat?',
+        line: 'I fine-tune a diffusion language model on American Time Use Survey diaries. Given a profile and the weather, it generates a day in five-minute intervals. I compare those schedules with real diaries.',
         status: 'Paper in preparation',
-        tags: ['LLM agents', 'simulation', 'diffusion language models'],
+        tags: ['Diffusion models', 'LoRA', 'Reinforcement learning'],
       },
       {
         id: 'steering',
-        name: 'Steering',
-        question: 'Can activation steering make reasoning models hallucinate less?',
-        line: 'Adapting published steering methods to open reasoning models, and testing whether the gains hold on unseen questions.',
+        name: 'Activation steering',
+        board: 'Tune on one topic. Switch topics. Does the model still make fewer mistakes?',
+        question: 'Can a fix for hallucinations work on a new set of questions?',
+        line: 'I adjust the internal activations of reasoning models as they generate answers. I then test whether a setting that helps on one topic also improves factual accuracy on another.',
         status: 'Paper in preparation',
-        tags: ['activation steering', 'hallucination', 'reasoning models'],
+        tags: ['Qwen', 'Gemma', 'vLLM'],
       },
       {
         id: 'secure-dpo',
         name: 'DPO for code',
-        question: 'Can preference training make code models write correct code more reliably?',
-        line: 'Training code models with preference optimization (DPO).',
-        status: 'Early stage',
-        tags: ['DPO', 'alignment', 'code generation'],
+        board: 'Five protocols. Two solutions at a time. Which one passes the tests?',
+        question: 'Can a model learn one network protocol and write code for another?',
+        line: 'I train code models on pairs of implementations using direct preference optimization (DPO). I run the generated code through automated tests across five protocols to see which skills transfer.',
+        status: 'In progress',
+        tags: ['Code generation', 'QLoRA', 'Preference learning'],
       },
     ] satisfies ResearchProject[],
     earlier: {
-      kicker: 'NTIRE Dense Haze Removal challenge · Jan – Apr 2024',
-      title: 'Dense, non-homogeneous haze removal',
+      kicker: 'NTIRE Dense Haze Removal · 2024',
+      title: 'Seeing through uneven haze',
       summary:
-        'Restoring photos taken through thick, uneven haze. I paired a lightweight ResNet-based U-Net with histogram equalization, which alone raised PSNR by 20%. The whole model trains in four hours.',
+        'I paired a lightweight ResNet-based U-Net with histogram equalization to restore detail in hazy photos. Equalizing the images before training raised the peak signal-to-noise ratio by 20%.',
       results: [
         { headline: 'Ranked 16th', label: 'of 128 submissions worldwide' },
       ],
@@ -195,70 +181,66 @@ export const content = {
     {
       id: 'chillysos',
       title: 'ChillySOS',
-      label: 'Team hackathon project · HackPSU Fall 2026',
-      badge: 'Winner · Best Use of Vultr',
-      tagline: 'Heat and winter-storm planning for Philadelphia: a dashboard for city planners, and an iPhone app for residents and volunteers.',
-      summary:
-        "The dashboard replays a real recorded heat or cold day and shows who is in danger, hour by hour. It then ranks the city's cooling and warming sites by how much of that danger each one can reach. The app shows residents which sites are open and connects them to a nearby volunteer with one tap.",
+      label: 'HackPSU · Fall 2026',
+      badge: 'Best Use of Vultr',
+      tagline: 'If Philadelphia could open just three cooling centers, which would reach the most people at risk?',
       stats: [
-        { value: '20,000', label: 'simulated residents, built from Census, NOAA and time-use survey data' },
-        { value: '2M+', label: 'resident-hours in TimescaleDB behind the chatbot' },
-        { value: '9.2s → 1.1s', label: 'chatbot response time' },
-        { value: '0.024', label: 'Brier score of the heat-risk model, against 0.070 for a constant baseline' },
+        { value: '20,000', label: 'simulated residents' },
+        { value: '9.2 s → 1.1 s', label: 'chatbot response time' },
       ],
       built: [
-        'The simulation pipeline, from public data to 20,000 residents who each follow a real recorded daily routine.',
-        'The SwiftUI iPhone app, its API, and role-based sign-in for residents and volunteers.',
-        "A chatbot that answers planners' questions by writing read-only SQL over 2M+ resident-hours in TimescaleDB.",
-        'Spoken check-ins and alerts for residents, and the one-command deployment to Vultr.',
+        'Combined Census data, NOAA weather records and time-use diaries to simulate who needs shelter each hour.',
+        'Built an iPhone app to find open sites, check in by voice or request help from a volunteer.',
+        'Built a chatbot that answers planners’ questions by querying over two million simulated person-hours in TimescaleDB.',
       ],
-      team: 'My teammates designed the dashboard and branding and trained the site-ranking models.',
+      team: 'My teammates designed the dashboard and branding and trained the models that rank shelter sites.',
       tags: ['Python', 'Swift / SwiftUI', 'TimescaleDB', 'MapLibre', 'scikit-learn', 'Gemini', 'Auth0'],
       images: [
-        { src: '/projects/chillysos-heat.webp', alt: 'ChillySOS dashboard replaying a severe Philadelphia heatwave, with simulated residents on a map and a headline of 10.2 hours of predicted danger for unhoused residents', width: 800, height: 624 },
-        { src: '/projects/chillysos-cold.webp', alt: 'ChillySOS dashboard in winter-storm mode, with simulated residents on a blue-themed map and a headline of 13.8 hours of predicted danger for unhoused residents', width: 800, height: 624 },
+        { label: 'Heat wave', src: '/projects/chillysos-heat.webp', alt: 'ChillySOS dashboard replaying a severe Philadelphia heatwave, with simulated residents on a map and a headline of 10.2 hours of predicted danger for unhoused residents', width: 800, height: 624 },
+        { label: 'Winter storm', src: '/projects/chillysos-cold.webp', alt: 'ChillySOS dashboard in winter-storm mode, with simulated residents on a blue-themed map and a headline of 13.8 hours of predicted danger for unhoused residents', width: 800, height: 624 },
       ],
-      caption: 'The planning dashboard replaying a severe heatwave and a winter storm. Residents are simulated.',
-      frame: 'chillysos.us',
+      caption: 'The dashboard replays a heat wave or winter storm and ranks sites by how many people at risk they can reach.',
       links: [
-        { label: 'chillysos.us', href: 'https://chillysos.us' },
-        { label: 'Repository', href: 'https://github.com/Achintya-Lakshmanan/swelter' },
+        { label: 'View source', href: 'https://github.com/Achintya-Lakshmanan/chillysos' },
+        { label: 'Visit ChillySOS', href: 'https://chillysos.us' },
       ],
     },
     {
       id: 'notchnest',
       title: 'NotchNest',
-      label: 'Personal macOS app · 2026',
-      tagline: 'The MacBook notch, turned into a home for music, calendar, timers and files.',
-      summary:
-        'Hover over the notch and a panel opens with music controls, upcoming events, timers and a shelf for files. Move away and it closes.',
+      label: 'Personal project · macOS · 2026',
+      tagline: 'Hover over the MacBook notch to change the music, join a meeting or send a file without leaving your app.',
       built: [
-        'All of it, in Swift 6 with AppKit and SwiftUI: the widgets, the native integrations and the permission flows.',
+        'Built a floating AppKit panel that keeps keyboard focus in the app you’re using.',
+        'Connected Apple Music, Spotify, EventKit and AirDrop. A countdown timer traces the edge of the notch.',
       ],
       tags: ['Swift 6', 'AppKit', 'SwiftUI', 'macOS'],
       images: [
-        { src: '/projects/notchnest-music.webp', alt: 'NotchNest music panel with artwork, playback controls, and audio output', width: 960, height: 510 },
-        { src: '/projects/notchnest-calendar.webp', alt: 'NotchNest calendar panel with a month grid, events, and a reminder', width: 960, height: 510 },
+        { label: 'Music', src: '/projects/notchnest-music.webp', alt: 'NotchNest music panel with artwork, playback controls, and audio output', width: 960, height: 510 },
+        { label: 'Calendar', src: '/projects/notchnest-calendar.webp', alt: 'NotchNest calendar panel with a month grid, events, and a reminder', width: 960, height: 510 },
       ],
-      caption: 'Screens from NotchNest, filled with sample data.',
-      links: [{ label: 'Repository', href: 'https://github.com/Achintya-Lakshmanan/NotchNest' }],
+      caption: 'NotchNest on macOS, shown with sample data.',
+      links: [{ label: 'View source', href: 'https://github.com/Achintya-Lakshmanan/NotchNest' }],
     },
     {
       id: 'krypton',
       title: 'Krypton',
-      label: 'Team hackathon project · 2024',
-      badge: 'Winner · 1st of 400+ teams',
-      tagline: 'A fraud-investigation dashboard for bank analysts, built at Encryptcon (IIT Madras × Temenos).',
-      summary:
-        'Krypton puts fraud predictions, transaction timing and location checks in one dashboard, so an analyst can review a suspicious transaction without switching tools. It flags one in under 5 s.',
-      stats: [
-        { value: '1st of 400+', label: 'teams at Encryptcon' },
-        { value: '<5s', label: 'to flag a suspicious transaction' },
+      label: 'Encryptcon · IIT Madras × Temenos · 2024',
+      badge: '1st place · 400+ teams',
+      tagline: 'Bank analysts can check when and where a transaction happened alongside the model’s fraud prediction.',
+      built: [
+        'Trained random forest models to flag suspicious transactions in **under five seconds**.',
+        'Connected the models to the dashboard so analysts could investigate each flag.',
       ],
-      built: ['The random-forest fraud models, and the code that feeds their predictions to the dashboard.'],
       team: 'My teammates built the API and data storage.',
-      tags: ['Python', 'React', 'FastAPI', 'MongoDB', 'Random Forest'],
-      links: [{ label: 'Repository', href: 'https://github.com/Achintya-Lakshmanan/Technica_LAVA' }],
+      tags: ['Python', 'React', 'FastAPI', 'MongoDB', 'Random forest'],
+      images: [
+        { label: 'Dashboard', src: '/projects/krypton-home.webp', alt: 'Krypton dashboard with transaction trends and account activity', width: 1280, height: 803 },
+        { label: 'Prediction', src: '/projects/krypton-prediction.webp', alt: 'Transaction details and the model’s fraud prediction', width: 1280, height: 803 },
+        { label: 'Map', src: '/projects/krypton-iptrack.webp', alt: 'Krypton showing the location associated with an IP address', width: 1280, height: 803 },
+      ],
+      caption: 'The dashboard appears as LAVA in these screenshots.',
+      links: [{ label: 'View source', href: 'https://github.com/Achintya-Lakshmanan/Technica_LAVA' }],
     },
   ] satisfies SoftwareProject[],
   experience: [
@@ -272,9 +254,8 @@ export const content = {
       category: 'research',
       logo: '/logos/psu.webp',
       points: [
-        'Build and fine-tune the language-model simulations behind AURA, including diffusion language models.',
-        'Adapt activation steering methods to reasoning models, and test whether the gains hold on unseen questions.',
-        'Train code models with preference optimization (DPO).',
+        'Fine-tune an 8B diffusion language model with LoRA and reinforcement learning to generate daily activity schedules.',
+        'Build evaluation tools for factual accuracy in reasoning models and for code generation across **five network protocols**.',
       ],
     },
     {
@@ -287,9 +268,8 @@ export const content = {
       category: 'teaching',
       logo: '/logos/psu.webp',
       points: [
-        'CMPSC 461, Programming Language Concepts, in Fall 2026 (**180 students**).',
-        'Write exam questions and design assignments, and grade submissions.',
-        'Hold office hours to explain course concepts and help students debug their work.',
+        'Design assignments and exam questions for **180 students** in CMPSC 461, Programming Language Concepts.',
+        'Grade submissions and hold office hours on topics including lexical analysis and finite automata.',
       ],
     },
     {
@@ -303,8 +283,8 @@ export const content = {
       category: 'teaching',
       logo: '/logos/psu.webp',
       points: [
-        'CMPSC 461 in Fall 2025 (**about 400 students**) and Spring 2026 (**200**), and CMPSC 311, Systems Programming in C, in Summer 2026 (**30**).',
-        'Mentored student projects in help sessions, through implementation, evaluation design and analysis.',
+        'Supported CMPSC 461 in Fall 2025 and Spring 2026, then CMPSC 311, Systems Programming in C, in Summer 2026.',
+        'Helped students implement projects, design evaluations and interpret the results.',
       ],
     },
     {
@@ -318,9 +298,9 @@ export const content = {
       category: 'industry',
       logo: '/logos/lumel.svg',
       points: [
-        'Built a real-time collaborative JSON editor with React, Node.js and WebSockets, supporting **30+ concurrent users**.',
-        "Built an LLM-powered RAG service in TypeScript that writes formulas for Inforiver, Lumel's Power BI reporting product, cutting manual effort by **70%**.",
-        'Optimized the MS Project to Power BI parser, making enterprise data imports **40% faster**.',
+        'Built a collaborative JSON editor for **30+ concurrent users** with React, Node.js and WebSockets.',
+        "Automated formula writing for Inforiver, Lumel’s Power BI reporting tool, cutting manual effort by **70%**.",
+        'Made Microsoft Project imports into Power BI **40% faster** by optimizing the parser.',
         'Built an automated Power BI theme generator, cutting report customization time by **50%**.',
       ],
     },
@@ -337,7 +317,7 @@ export const content = {
       points: [
         'Built a NeRF-based pipeline, enhanced with Mamba modules, that reconstructs 3D bone structure from a single X-ray.',
         'Reached **PSNR 28.54** and **LPIPS 0.309** on clinical X-ray datasets, ahead of the 3DGS and GAMBA baselines.',
-        'For the Fetal Ultrasound Grand Challenge, trained semi-supervised segmentation models (Semi-Mamba, and a custom VMUNet variant with mutual learning, attention and multi-scale supervision) on noisy, low-contrast scans, reaching **96% IoU**.',
+        'Reached **96% IoU** on noisy, low-contrast scans in the Fetal Ultrasound Grand Challenge using semi-supervised segmentation.',
       ],
     },
     {
@@ -351,8 +331,8 @@ export const content = {
       category: 'industry',
       logo: '/logos/phosphene.png',
       points: [
-        'Led a team of five building a deepfake detection pipeline in PyTorch: **91% accuracy** at about **5 s** per video.',
-        'Built an augmentation pipeline (blur, compression, color jitter) that raised F1 by **22%** (relative).',
+        'Led a team of five building a PyTorch deepfake detector. It reached **91% accuracy** and took about **5 seconds** per video.',
+        'Raised F1 by **22%** relative to baseline by training on blurred, compressed and color-shifted video.',
         'Applied the MINTIME detector to videos with several faces, and generated test deepfakes with DeepFaceLab.',
       ],
     },
@@ -382,7 +362,7 @@ export const content = {
       category: 'industry',
       logo: '/logos/optisol.png',
       points: [
-        'Deployed a YOLOv8 soot detector on an NVIDIA Jetson Nano, running in real time: **98% accuracy at 25 FPS**.',
+        'Deployed a YOLOv8 soot detector on a Jetson Nano with **98% accuracy at 25 FPS**.',
         'Built a GPT-4 issue-resolution app with React and FastAPI, improving employee issue turnaround by **20%**.',
         'Built a UI design generator with React, FastAPI and Stable Diffusion, fine-tuning the diffusion models in PyTorch.',
       ],
@@ -398,15 +378,15 @@ export const content = {
       category: 'research',
       logo: '/logos/snu.svg',
       points: [
-        'Built encoder-decoder text-to-speech systems for Tamil.',
-        'Deployed a Tacotron-based voice-cloning model.',
+        'Built Tamil text-to-speech systems and deployed a Tacotron voice-cloning model.',
         'Researched voice transcreation for Tamil versions of IIT online courses, reaching a naturalness score of about **3.5 / 5**.',
       ],
     },
   ] satisfies Experience[],
   about: [
-    "I came to NLP the long way: a BTech in AI in Chennai, a speech lab building Tamil text-to-speech, a vision lab reconstructing bones in 3D from a single X-ray, and four internships shipping ML and software. What kept pulling me forward was problems where a model has to act, not just answer. That's why I'm heading toward agents and reinforcement learning.",
-    "Away from this keyboard I'm usually at a different one: I hold a Grade 6 distinction in electronic keyboard from Trinity College London.",
+    'I’m from Chennai and studied AI at Shiv Nadar University. In the speech lab, I worked on Tamil narration for online courses.',
+    'Four industry internships later, I’m at Penn State, where I split my time between NLP research and teaching programming languages.',
+    'The other keyboard in my room is for music. I earned a Grade 6 distinction in electronic keyboard from Trinity College London.',
   ],
   education: [
     {
@@ -428,7 +408,6 @@ export const content = {
       logo: '/logos/snu.svg',
     },
   ] satisfies Education[],
-  /** On the whiteboard in the room, when no project is being read: what I'm up to right now. Keep it current. */
   // Where I've been, pinned on the whiteboard: home and where I am now are named; the rest are countries. [lon, lat]
   travel: {
     home: { name: 'Chennai', at: [80.27, 13.08] },
@@ -451,10 +430,10 @@ export const content = {
   ] satisfies Achievement[],
   skills: [
     { category: 'Languages', skills: ['Python', 'C/C++', 'Java', 'TypeScript', 'JavaScript', 'SQL', 'Go', 'Swift'] },
-    { category: 'ML and research', skills: ['PyTorch', 'Hugging Face (Transformers, PEFT)', 'vLLM', 'LoRA / SFT', 'DPO', 'diffusion LMs', 'scikit-learn', 'OpenCV'] },
+    { category: 'ML and research', skills: ['PyTorch', 'Hugging Face (Transformers, PEFT)', 'vLLM', 'LoRA / QLoRA', 'DPO', 'Reinforcement learning', 'Diffusion LMs', 'scikit-learn', 'OpenCV'] },
     { category: 'Software and cloud', skills: ['React', 'Next.js', 'Node.js', 'FastAPI', 'WebSockets', 'SwiftUI / AppKit', 'three.js', 'Docker', 'Linux GPU clusters', 'AWS'] },
     { category: 'Databases', skills: ['PostgreSQL / TimescaleDB', 'MongoDB'] },
   ],
   contactCopy:
-    "I finish my MS in May 2027 and I'm looking for software and ML engineering roles. Email is the fastest way to reach me.",
+    "I finish my MS at Penn State in May 2027 and I’m looking for a full-time software or ML engineering role. If you’re hiring or want to talk research, email me.",
 }
