@@ -254,8 +254,9 @@ export const content = {
       category: 'research',
       logo: '/logos/psu.webp',
       points: [
-        'Fine-tune an 8B diffusion language model with LoRA and reinforcement learning to generate daily activity schedules.',
-        'Build evaluation tools for factual accuracy in reasoning models and for code generation across **five network protocols**.',
+        'I use reinforcement learning and LoRA to fine-tune an **8B diffusion language model** that simulates how people spend their day.',
+        'I build tools to test whether steering a reasoning model reduces factual errors when the topic changes.',
+        'I run automated tests across **five network protocols** to see whether a model trained on one can write working code for another.',
       ],
     },
     {
@@ -268,8 +269,8 @@ export const content = {
       category: 'teaching',
       logo: '/logos/psu.webp',
       points: [
-        'Design assignments and exam questions for **180 students** in CMPSC 461, Programming Language Concepts.',
-        'Grade submissions and hold office hours on topics including lexical analysis and finite automata.',
+        'I write assignments and exam questions for **180 students** in CMPSC 461, Programming Language Concepts.',
+        'I grade coursework and help students work through topics like lexical analysis and finite automata during office hours.',
       ],
     },
     {
